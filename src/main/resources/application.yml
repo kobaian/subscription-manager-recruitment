@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/subscriptions
+    username: ${DB_USERNAME:app}
+    password: ${DB_PASSWORD:app}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:__REPLACE_WITH_A_LONG_RANDOM_SECRET__}
+    issuer: subscription-manager
+    ttl-seconds: 3600
+
+
+logging:
+  level:
+    org.hibernate.SQL: info

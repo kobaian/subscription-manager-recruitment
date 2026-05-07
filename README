@@ -1,0 +1,51 @@
+Subscription Manager (Java 17 / Spring Boot 3)
+
+## Tech
+- Java 17, Spring Boot 3
+- Spring Security (JWT, stateless)
+- Spring Data JPA + PostgreSQL
+- Flyway migrations
+- Maven
+- Docker + docker-compose
+- Scheduled job for subscription expiry
+
+## Architecture
+- `domain`: business model + policies + ports (no Spring/JPA dependencies)
+- `application`: use cases (orchestration + transaction boundaries)
+- `infrastructure`: adapters (JPA repositories, security, time, scheduled jobs)
+- `api`: controllers + DTO validation + exception handling
+
+### Business rules implemented
+- A user can have only one ACTIVE subscription at a time (domain policy + DB partial unique index).
+- Changing plan expires the old subscription and creates a new one in the same transaction.
+- FREE plan does not require payment.
+- PRO/ENTERPRISE require a successful payment.
+- Subscriptions are expired daily (02:00) if `endDate` is in the past.
+
+## Endpoints
+Auth:
+- `POST /auth/register`
+- `POST /auth/login`
+
+Plans:
+- `GET /plans`
+- `POST /plans` (ADMIN only)
+
+Subscriptions:
+- `POST me/subscriptions`
+- `GET me/subscriptions`
+- `POST me/subscriptions/change-plan`
+- `POST me/subscriptions/cancel`
+
+Payments (mock):
+- `POST /payments/pay`
+- `GET /payments/{subscriptionId}`
+
+## Running
+
+- Production
+mvn clean install
+docker compose up --build
+
+- Dev
+In order to have access to debugger out of the box while using IntelliJ set Active profile to dev in IDE and run app from IDE, it will run of port 8081

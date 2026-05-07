@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: subscriptions
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d subscriptions"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_USERNAME: app
+      DB_PASSWORD: app
+      JWT_SECRET: "__REPLACE_WITH_A_LONG_RANDOM_SECRET__"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/subscriptions
+    ports:
+      - "8080:8080"
